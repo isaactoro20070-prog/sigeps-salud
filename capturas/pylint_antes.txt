@@ -1,0 +1,21 @@
+************* Module modelos.paciente
+modelos\paciente.py:13:4: R0913: Too many arguments (6/5) (too-many-arguments)
+modelos\paciente.py:13:4: R0917: Too many positional arguments (6/5) (too-many-positional-arguments)
+************* Module servicios.programa_repositorio
+servicios\programa_repositorio.py:1:0: R0801: Similar lines in 2 files
+==servicios.medico_repositorio:[22:32]
+==servicios.programa_repositorio:[23:33]
+        )
+        with obtener_conexion() as con:
+            with con.cursor() as cur:
+                cur.execute(sql, datos)
+            con.commit()
+
+    def buscar_por_id(self, codigo: str, medicos: dict | None = None):
+        """Devuelve el programa con ese código (y su médico si se conoce)."""
+        with obtener_conexion() as con:
+            with con.cursor() as cur: (duplicate-code)
+
+-----------------------------------
+Your code has been rated at 9.93/10
+

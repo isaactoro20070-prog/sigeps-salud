@@ -1,0 +1,6 @@
+PS C:\...\sigeps-salud> pylint modelos/ servicios/
+Unable to create file C:\Users\isaac\AppData\Local\pylint\pylint\Cache\servicios_1.stats: [Errno 17] File exists: 'C:\\Users\\isaac\\AppData\\Local\\pylint\\pylint\\Cache\\servicios_1.stats'
+
+--------------------------------------------------------------------
+Your code has been rated at 10.00/10
+

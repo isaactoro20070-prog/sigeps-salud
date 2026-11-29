@@ -26,3 +26,25 @@ def obtener_conexion():
         return mysql.connector.connect(**CONFIG_BD)
     except Error as error:
         raise ConnectionError(f"No se pudo conectar a MySQL: {error}") from error
+
+
+def ejecutar_sentencia(sql: str, datos: tuple = ()) -> tuple:
+    """Ejecuta INSERT, UPDATE o DELETE y confirma los cambios.
+
+    Devuelve (filas_afectadas, ultimo_id_generado). Centraliza el bloque
+    conexión-cursor-commit que antes se repetía en cada repositorio.
+    """
+    with obtener_conexion() as con:
+        with con.cursor() as cur:
+            cur.execute(sql, datos)
+            resultado = (cur.rowcount, cur.lastrowid)
+        con.commit()
+    return resultado
+
+
+def consultar(sql: str, datos: tuple = ()) -> list:
+    """Ejecuta un SELECT y devuelve todas las filas como lista de tuplas."""
+    with obtener_conexion() as con:
+        with con.cursor() as cur:
+            cur.execute(sql, datos)
+            return cur.fetchall()

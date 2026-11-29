@@ -1,6 +1,6 @@
 """Repositorio de médicos: persistencia de la clase Medico en MySQL."""
 
-from database.conexion import obtener_conexion
+from database.conexion import consultar, ejecutar_sentencia
 from modelos.medico import Medico
 
 
@@ -21,31 +21,19 @@ class MedicoRepositorio:
             medico.get_especialidad(),
             medico.get_registro_medico(),
         )
-        with obtener_conexion() as con:
-            with con.cursor() as cur:
-                cur.execute(sql, datos)
-            con.commit()
+        ejecutar_sentencia(sql, datos)
 
     def buscar_por_id(self, id_medico: str):
         """Devuelve el Medico con esa identificación o None."""
-        with obtener_conexion() as con:
-            with con.cursor() as cur:
-                cur.execute("SELECT * FROM medicos WHERE id = %s", (id_medico,))
-                fila = cur.fetchone()
-        return Medico(*fila) if fila else None
+        filas = consultar("SELECT * FROM medicos WHERE id = %s", (id_medico,))
+        return Medico(*filas[0]) if filas else None
 
     def listar_todos(self) -> list:
         """Devuelve todos los médicos ordenados por nombre."""
-        with obtener_conexion() as con:
-            with con.cursor() as cur:
-                cur.execute("SELECT * FROM medicos ORDER BY nombre")
-                return [Medico(*fila) for fila in cur.fetchall()]
+        filas = consultar("SELECT * FROM medicos ORDER BY nombre")
+        return [Medico(*fila) for fila in filas]
 
     def eliminar(self, id_medico: str) -> bool:
         """Elimina un médico; sus programas quedan sin médico (ON DELETE SET NULL)."""
-        with obtener_conexion() as con:
-            with con.cursor() as cur:
-                cur.execute("DELETE FROM medicos WHERE id = %s", (id_medico,))
-                eliminado = cur.rowcount > 0
-            con.commit()
-        return eliminado
+        filas, _ = ejecutar_sentencia("DELETE FROM medicos WHERE id = %s", (id_medico,))
+        return filas > 0

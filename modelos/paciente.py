@@ -10,7 +10,7 @@ class Paciente(Persona):
     (programa) y el puntaje promedio de evolución en sus controles.
     """
 
-    def __init__(
+    def __init__(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         self,
         identificacion: str,
         nombre: str,

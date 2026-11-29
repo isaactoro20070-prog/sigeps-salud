@@ -48,6 +48,7 @@ class Medico {
   + get_registro_medico(): str
   + set_registro_medico(registro: str): None
   + agregar_programa(programa: ProgramaSalud): None
+  + quitar_programa(programa: ProgramaSalud): None
   + get_programas(): list[ProgramaSalud]
   + mostrar_info(): str
 }
@@ -82,6 +83,7 @@ class Inscripcion {
   + agregar_valoracion(actividad: str, puntaje: float): Valoracion
   + get_valoraciones(): list[Valoracion]
   + promedio(): float
+  + mostrar_info(): str
 }
 
 class Valoracion {
@@ -115,6 +117,8 @@ class GestorProgramas {
   + buscar_inscripcion(id_paciente: str, codigo: str): Inscripcion | None
   + inscripciones_de_programa(codigo: str): list[Inscripcion]
   + inscripciones_de_paciente(id_paciente: str): list[Inscripcion]
+  + eliminar_inscripciones_de_paciente(id_paciente: str): None
+  + promedio_paciente(id_paciente: str): float
 }
 
 ' ---------- Herencia (triangulo vacio) ----------
@@ -137,6 +141,40 @@ ProgramaSalud "1" -- "*" Inscripcion : recibe >
 
 ' ---------- Composicion (rombo relleno) ----------
 Inscripcion "1" *-- "*" Valoracion : contiene >
+
+package "Persistencia MySQL (patron repositorio)" <<Rectangle>> {
+  class PacienteRepositorio {
+    + guardar(paciente: Paciente): None
+    + buscar_por_id(id_paciente: str): Paciente | None
+    + listar_todos(): list[Paciente]
+    + actualizar_promedio(id_paciente: str, promedio: float): None
+    + eliminar(id_paciente: str): bool
+  }
+  class MedicoRepositorio {
+    + guardar(medico: Medico): None
+    + buscar_por_id(id_medico: str): Medico | None
+    + listar_todos(): list[Medico]
+    + eliminar(id_medico: str): bool
+  }
+  class ProgramaRepositorio {
+    + guardar(programa: ProgramaSalud): None
+    + buscar_por_id(codigo: str, medicos: dict): ProgramaSalud | None
+    + listar_todos(medicos: dict): list[ProgramaSalud]
+    + eliminar(codigo: str): bool
+  }
+  class InscripcionRepositorio {
+    + guardar(inscripcion: Inscripcion): None
+    + guardar_valoracion(inscripcion: Inscripcion, valoracion: Valoracion): None
+    + listar_todos(pacientes: dict, programas: dict): list[Inscripcion]
+    + eliminar(id_inscripcion: int): bool
+  }
+}
+
+' ---------- Dependencias de persistencia (linea punteada) ----------
+PacienteRepositorio ..> Paciente : persiste
+MedicoRepositorio ..> Medico : persiste
+ProgramaRepositorio ..> ProgramaSalud : persiste
+InscripcionRepositorio ..> Inscripcion : persiste
 
 note bottom of Inscripcion
   Paciente <-> ProgramaSalud es muchos a muchos:

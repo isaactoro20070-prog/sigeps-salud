@@ -1,0 +1,146 @@
+' Diagrama de clases UML - SIGEPS (Sistema de Gestion de Programas de Salud)
+' Generar PNG: java -jar plantuml.jar diagramas/diagrama_clases.puml
+@startuml diagrama_clases
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam class {
+  BackgroundColor #F7FBF8
+  BorderColor #006837
+  ArrowColor #333333
+  HeaderBackgroundColor #D9EFE1
+}
+title SIGEPS - Diagrama de clases (Programacion I - Universidad Libre)
+
+abstract class Persona <<abstracta>> {
+  - __identificacion: str
+  - __nombre: str
+  - __email: str
+  + Persona(identificacion: str, nombre: str, email: str)
+  + get_id(): str
+  + get_nombre(): str
+  + set_nombre(nombre: str): None
+  + get_email(): str
+  + set_email(email: str): None
+  + {abstract} mostrar_info(): str
+}
+
+class Paciente {
+  - __historia_clinica: str
+  - __eps: str
+  - __puntaje_promedio: float
+  + get_historia_clinica(): str
+  + set_historia_clinica(codigo: str): None
+  + get_eps(): str
+  + set_eps(eps: str): None
+  + get_puntaje_promedio(): float
+  + set_puntaje_promedio(valor: float): None
+  + mostrar_info(): str
+}
+
+class Medico {
+  - __especialidad: str
+  - __registro_medico: str
+  - __programas: list[ProgramaSalud]
+  + get_especialidad(): str
+  + set_especialidad(especialidad: str): None
+  + get_registro_medico(): str
+  + set_registro_medico(registro: str): None
+  + agregar_programa(programa: ProgramaSalud): None
+  + get_programas(): list[ProgramaSalud]
+  + mostrar_info(): str
+}
+
+class ProgramaSalud {
+  - __codigo: str
+  - __nombre: str
+  - __sesiones: int
+  - __cupo_maximo: int
+  - __medico: Medico | None
+  + get_codigo(): str
+  + get_nombre(): str
+  + set_nombre(nombre: str): None
+  + get_sesiones(): int
+  + set_sesiones(sesiones: int): None
+  + get_cupo_maximo(): int
+  + set_cupo_maximo(cupo: int): None
+  + asignar_medico(medico: Medico): None
+  + get_medico(): Medico | None
+  + mostrar_info(): str
+}
+
+class Inscripcion {
+  - __id: int | None
+  - __paciente: Paciente
+  - __programa: ProgramaSalud
+  - __valoraciones: list[Valoracion]
+  + get_id(): int | None
+  + set_id(id_inscripcion: int): None
+  + get_paciente(): Paciente
+  + get_programa(): ProgramaSalud
+  + agregar_valoracion(actividad: str, puntaje: float): Valoracion
+  + get_valoraciones(): list[Valoracion]
+  + promedio(): float
+}
+
+class Valoracion {
+  - __actividad: str
+  - __puntaje: float
+  + get_actividad(): str
+  + set_actividad(actividad: str): None
+  + get_puntaje(): float
+  + set_puntaje(puntaje: float): None
+  + get_estado(): str
+}
+
+class GestorPacientes {
+  - __pacientes: list[Paciente]
+  + registrar(paciente: Paciente): None
+  + buscar(identificacion: str): Paciente | None
+  + listar(): list[Paciente]
+  + eliminar(identificacion: str): bool
+  + cantidad(): int
+}
+
+class GestorProgramas {
+  - __programas: list[ProgramaSalud]
+  - __inscripciones: list[Inscripcion]
+  + registrar_programa(programa: ProgramaSalud): None
+  + buscar_programa(codigo: str): ProgramaSalud | None
+  + listar_programas(): list[ProgramaSalud]
+  + cupos_disponibles(programa: ProgramaSalud): int
+  + inscribir(paciente: Paciente, programa: ProgramaSalud): Inscripcion
+  + agregar_inscripcion(inscripcion: Inscripcion): None
+  + buscar_inscripcion(id_paciente: str, codigo: str): Inscripcion | None
+  + inscripciones_de_programa(codigo: str): list[Inscripcion]
+  + inscripciones_de_paciente(id_paciente: str): list[Inscripcion]
+}
+
+' ---------- Herencia (triangulo vacio) ----------
+Persona <|-- Paciente
+Persona <|-- Medico
+
+' ---------- Asociacion (linea simple con etiqueta) ----------
+Medico "0..1" -- "*" ProgramaSalud : dirige >
+
+' ---------- Agregacion (rombo vacio) ----------
+GestorPacientes "1" o-- "*" Paciente : agrupa >
+
+' ---------- Asociacion gestor - programas ----------
+GestorProgramas "1" --> "*" ProgramaSalud : administra >
+GestorProgramas "1" o-- "*" Inscripcion : registra >
+
+' ---------- Muchos a muchos via Inscripcion ----------
+Paciente "1" -- "*" Inscripcion : se inscribe >
+ProgramaSalud "1" -- "*" Inscripcion : recibe >
+
+' ---------- Composicion (rombo relleno) ----------
+Inscripcion "1" *-- "*" Valoracion : contiene >
+
+note bottom of Inscripcion
+  Paciente <-> ProgramaSalud es muchos a muchos:
+  la clase Inscripcion conecta ambos extremos.
+  Las Valoraciones nacen y mueren con la Inscripcion.
+end note
+@enduml

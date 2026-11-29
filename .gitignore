@@ -1,0 +1,18 @@
+# Archivos generados por Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Entornos virtuales
+venv/
+.venv/
+
+# Credenciales locales de la base de datos (NO subir)
+database/config_bd.py
+.env
+
+# Herramientas
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
